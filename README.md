@@ -33,10 +33,10 @@ day each value belongs to.
 
 ### HACS
 
-1. In HACS, open the menu, choose **Custom repositories** and add
-   `https://github.com/casdr/ha-mijnted` as an **Integration**.
-2. Install **mijnTED (Techem)** and restart Home Assistant.
-3. Go to **Settings → Devices & services → Add integration**, search for **mijnTED** and
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=casdr&repository=ha-mijnted&category=integration)
+
+1. In HACS, search for **mijnTED (Techem)**, download it and restart Home Assistant.
+2. Go to **Settings → Devices & services → Add integration**, search for **mijnTED** and
    sign in with the e-mail address and password you use on mijnted.nl.
 
 ### Manual
