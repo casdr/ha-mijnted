@@ -29,6 +29,7 @@ from .const import (
     ISSUE_UNEXPECTED_PAGE,
     MAX_BACKOFF,
     MAX_BACKOFF_STEPS,
+    REFETCH_DAYS,
 )
 from .models import Meter, MijntedData, ResidentialUnitInfo
 from .season_tracker import SeasonTracker
@@ -266,13 +267,15 @@ class MijntedCoordinator(DataUpdateCoordinator[MijntedData]):
     ) -> dict[date, dict[str, float]]:
         """Return the export of each wanted day, fetching only days not cached.
 
-        A day before the last readout is final and kept, but only once it is
-        complete. It is incomplete when a meter with a value on an earlier day has
-        none on it; such a day is fetched again next time. Days before a meter's
+        The last REFETCH_DAYS days up to the last readout are fetched every time.
+        An older day is final and kept, but only once it is complete. It is
+        incomplete when a meter with a value on an earlier day has none on it;
+        such a day is fetched again next time. Days before a meter's
         first value, such as before it was installed, do not wait for it.
         """
         cache = self._final_days.setdefault(unit_id, {})
-        for day in [day for day in cache if day < wanted[0]]:
+        refetch_from = last_readout - timedelta(days=REFETCH_DAYS - 1)
+        for day in [day for day in cache if day < wanted[0] or day >= refetch_from]:
             del cache[day]
         fetched = await self.client.async_get_days(
             billing_unit_id, unit_id, [day for day in wanted if day not in cache]

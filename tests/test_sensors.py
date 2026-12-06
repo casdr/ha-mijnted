@@ -72,9 +72,9 @@ async def test_weekend_backfill_on_monday(
     assert meter.days[date(2026, 11, 14)] == 26
     assert meter.days[date(2026, 11, 15)] == 31
     assert meter.days[date(2026, 11, 16)] == 33
-    # Days before Friday's readout were final and cached; Friday itself is fetched
-    # again.
-    assert sorted(portal.fetched_days) == [date(2026, 11, d) for d in (13, 14, 15, 16)]
+    # The last five days up to Monday's readout are fetched again; older days were
+    # cached.
+    assert sorted(portal.fetched_days) == [date(2026, 11, d) for d in range(12, 17)]
     assert float(state(hass, portal.devices[0], "last_readout").state) == 2
 
 

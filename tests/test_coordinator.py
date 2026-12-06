@@ -106,22 +106,25 @@ async def test_incomplete_day_is_fetched_again(
     portal: FakePortal,
     config_entry: MockConfigEntry,
 ) -> None:
-    """Test a past day that came back without one meter's value is not kept."""
+    """Test an incomplete past day is fetched again, like the last five days."""
     at(freezer, "2026-11-15 10:00:00")
     first, second = portal.devices[:2]
-    for offset, value in enumerate([10, 12, 17, 22]):
-        day = date(2026, 11, 10) + timedelta(days=offset)
+    for offset, value in enumerate([10, 12, 17, 22, 24, 26, 30, 34, 40]):
+        day = date(2026, 11, 5) + timedelta(days=offset)
         portal.set_day(day, value, first)
         portal.set_day(day, value // 2, second)
     portal.last_sync = date(2026, 11, 13)
-    portal.missing = {(date(2026, 11, 11), second)}
+    portal.missing = {(date(2026, 11, 6), second)}
     await setup_entry(hass, config_entry)
     meter = config_entry.runtime_data.data.meters[second]
-    assert date(2026, 11, 11) not in meter.days
+    assert date(2026, 11, 6) not in meter.days
 
     portal.missing = set()
     portal.fetched_days.clear()
     await refresh(hass, config_entry)
     meter = config_entry.runtime_data.data.meters[second]
-    assert meter.days[date(2026, 11, 11)] == 6
-    assert sorted(portal.fetched_days) == [date(2026, 11, 11), date(2026, 11, 13)]
+    assert meter.days[date(2026, 11, 6)] == 6
+    assert sorted(portal.fetched_days) == [
+        date(2026, 11, 6),
+        *(date(2026, 11, 9) + timedelta(days=offset) for offset in range(5)),
+    ]

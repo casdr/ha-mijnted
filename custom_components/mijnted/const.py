@@ -17,6 +17,9 @@ CONF_PRICE_PER_UNIT: Final = "price_per_unit"
 
 # Days of history fetched and imported as statistics on every update.
 HISTORY_DAYS: Final = 30
+# Days up to the last readout that are fetched again on every update; older days
+# are kept once complete.
+REFETCH_DAYS: Final = 5
 # The portal is a day or two behind; data older than this counts as outdated, which
 # leaves room for a weekend.
 STALE_AFTER: Final = timedelta(days=4)
